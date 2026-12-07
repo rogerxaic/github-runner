@@ -1,0 +1,60 @@
+# Findings triaged as not affecting this image. Scoped by path so the same
+# CVE in another binary still reports.
+vulnerabilities:
+  # yq is an offline YAML/JSON processor: it never serves HTTP, terminates
+  # TLS, verifies certificates, or makes HTTP/2 connections.
+  - id: CVE-2026-111943
+    paths: ["usr/local/bin/yq"]
+    statement: crypto/x509 intermediate denylist; yq does no TLS
+  - id: CVE-2026-78667
+    paths: ["usr/local/bin/yq"]
+    statement: net/http FileServer Range parsing; yq serves no HTTP
+  - id: CVE-2026-97031
+    paths: ["usr/local/bin/yq"]
+    statement: crypto/tls ECH server memory exhaustion; yq runs no TLS server
+  - id: CVE-2026-78669
+    paths: ["usr/local/bin/yq"]
+    statement: HTTP/2 SETTINGS CPU exhaustion; yq makes no HTTP/2 connections
+  # git-lfs v3.8.1 build graph (go list -deps) has neither package.
+  - id: CVE-2026-56854
+    paths: ["usr/local/bin/git-lfs"]
+    statement: x/crypto/ssh server-side check; x/crypto/ssh not compiled into git-lfs
+  - id: CVE-2026-56851
+    paths: ["usr/local/bin/git-lfs"]
+    statement: x/text precis Nickname panic; x/text/secure/precis not compiled into git-lfs
+  # git-lfs v3.8.1 build graph (go list -deps) has no golang.org/x/net/html.
+  - id: CVE-2026-78661
+    paths: ["usr/local/bin/git-lfs"]
+    statement: x/net/html crafted HTML DoS; x/net/html not compiled into git-lfs
+  # Only HTTP/2 client use: a hostile LFS server can burn CPU in one job step,
+  # which it can already stall. No RCE or data exposure. Fixed in git-lfs main
+  # (x/net v0.61.0); the purl pin stops matching once it ships.
+  - id: CVE-2026-78669
+    paths: ["usr/local/bin/git-lfs"]
+    purls: ["pkg:golang/golang.org/x/net@v0.57.0"]
+    statement: HTTP/2 SETTINGS CPU exhaustion; client-side DoS only, no fixed git-lfs release yet
+  # docker-compose binary links no golang.org/x/net/html (go tool nm).
+  - id: CVE-2026-78661
+    paths: ["usr/libexec/docker/cli-plugins/docker-compose"]
+    purls: ["pkg:golang/golang.org/x/net@v0.60.0"]
+    statement: x/net/html crafted HTML DoS; x/net/html not compiled into docker-compose
+  # buildx v0.39.0 build graph (go list -deps) has only go-archive/compression,
+  # not the Unpack/Untar/ApplyLayer extractors.
+  - id: CVE-2026-17106
+    paths: ["usr/libexec/docker/cli-plugins/docker-buildx"]
+    purls: ["pkg:golang/github.com/moby/go-archive@v0.2.0"]
+    statement: go-archive tar link following; extraction code not compiled into docker-buildx
+  # WebUtilities comes in via Microsoft.DevTunnels.Connections for the opt-in
+  # DAP debugger. The runner parses no inbound multipart forms. Fixed upstream
+  # in actions/runner#4849; the purl pin stops matching once it ships.
+  - id: CVE-2026-114149
+    paths: ["actions-runner/bin/Runner.Worker.deps.json"]
+    purls: ["pkg:nuget/Microsoft.AspNetCore.WebUtilities@8.0.25"]
+    statement: ASP.NET Core multipart header-limit DoS; runner serves no multipart forms
+misconfigurations:
+  # Root is the documented default (RUN_AS_ROOT=true, see README); the
+  # entrypoint drops to the `runner` user when RUN_AS_ROOT is anything else.
+  # A USER line would break the default and every existing deployment.
+  - id: DS-0002
+    paths: ["Dockerfile", "Dockerfile.base"]
+    statement: runs as root by design; RUN_AS_ROOT=false switches to the runner user
