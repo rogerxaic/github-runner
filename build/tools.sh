@@ -3,13 +3,13 @@ set -euo pipefail
 
 # Pinned tool versions, bumped by Renovate via the "# renovate:" comments.
 # renovate: datasource=github-tags depName=aws/aws-cli
-AWS_CLI_VERSION="2.42.4"
+AWS_CLI_VERSION="2.43.3"
 # renovate: datasource=github-releases depName=cli/cli
-GH_CLI_VERSION="2.106.0"
+GH_CLI_VERSION="2.106.1"
 # renovate: datasource=github-releases depName=git-lfs/git-lfs
 GIT_LFS_VERSION="3.8.1"
 # renovate: datasource=github-releases depName=PowerShell/PowerShell
-PWSH_VERSION="7.7.0"
+PWSH_VERSION="7.7.1"
 # renovate: datasource=github-releases depName=mikefarah/yq
 YQ_VERSION="4.54.3"
 
@@ -84,7 +84,12 @@ function install_docker() {
 }
 
 function install_container-tools() {
-  ( apt-get install -y --no-install-recommends podman buildah skopeo || : )
+  if apt-get install -y --no-install-recommends podman buildah skopeo; then
+    return 0
+  fi
+
+  apt-get -o Acquire::http::No-Cache=true update --error-on=any
+  apt-get -o Acquire::http::No-Cache=true install -y --no-install-recommends podman buildah skopeo
 }
 
 function install_github-cli() {
