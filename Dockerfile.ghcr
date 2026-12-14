@@ -27,7 +27,7 @@ RUN mkdir -p /opt/hostedtoolcache
 
 # ghcr.yml passes the latest release of actions/runner as a build arg. This
 # default is for a local build only.
-ARG GH_RUNNER_VERSION="2.338.2"
+ARG GH_RUNNER_VERSION="2.339.0"
 ARG TARGETPLATFORM
 
 WORKDIR /actions-runner
