@@ -23,6 +23,10 @@ request.
 - `entrypoint.sh` removes stale `docker.pid` and `containerd.pid` files
   before it starts `dockerd`.
 - `build/config.json` drops tools that the runners do not use.
+- `Dockerfile.ghcr` copies the `patched-tools` stage from upstream
+  `Dockerfile.base`. `build/tools.sh` installs `docker-buildx` and
+  `docker-compose` from that stage. Copy each upstream change to that stage
+  into `Dockerfile.ghcr`.
 
 ## Merge upstream
 
